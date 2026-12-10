@@ -1,0 +1,112 @@
+@use '../../tokens' as *;
+
+.admin-intro {
+  max-width: 42rem;
+  color: $color-muted;
+}
+
+.admin-summary {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.admin-summary__item {
+  border: 1px solid $color-line;
+  border-radius: $radius-medium;
+  background: $color-surface;
+  padding: 1rem 1.2rem;
+
+  p {
+    margin-bottom: 0.4rem;
+    color: $color-muted;
+    font-size: 0.9rem;
+  }
+
+  strong {
+    font-size: 1.6rem;
+  }
+}
+
+.admin-section {
+  margin-top: 2.5rem;
+
+  > h2 {
+    margin-bottom: 1.25rem;
+  }
+}
+
+.admin-form-section {
+  border: 1px solid $color-line;
+  border-radius: $radius-medium;
+  background: $color-surface;
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.admin-form-hint {
+  margin: -0.5rem 0 1.25rem;
+  color: $color-muted;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem 1rem;
+
+  label {
+    align-self: end;
+  }
+
+  .field-error {
+    grid-column: 1 / -1;
+  }
+
+  textarea,
+  button,
+  label[for="admin-event-details"],
+  #admin-event-details {
+    grid-column: 1 / -1;
+  }
+}
+
+.admin-event-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+
+.admin-event-card {
+  height: 100%;
+  border: 1px solid $color-line;
+  border-radius: $radius-medium;
+  background: $color-surface;
+  padding: 1.2rem;
+
+  h3 {
+    font-size: 1.15rem;
+  }
+
+  p {
+    color: $color-muted;
+  }
+
+}
+
+.admin-event-card p.admin-event-card__capacity {
+  color: $color-text;
+  font-weight: 700;
+}
+
+.admin-event-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (min-width: 620px) {
+  .admin-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

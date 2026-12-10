@@ -1,0 +1,38 @@
+@use '../../tokens' as *;
+
+.page--auth {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+}
+
+.auth-card {
+  width: min(100%, 500px);
+  border: 1px solid $color-line;
+  border-radius: $radius-large;
+  background:
+    linear-gradient(145deg, rgba($color-blue, 0.18), transparent 45%),
+    $color-surface;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  box-shadow: 0 24px 70px rgba($color-ink, 0.24);
+
+  h1 {
+    margin-bottom: 1.6rem;
+    font-size: clamp(2rem, 5vw, 2.6rem);
+  }
+}
+
+.form-stack {
+  display: grid;
+  gap: 0.65rem;
+
+  label:not(:first-child) {
+    margin-top: 0.5rem;
+  }
+}
+
+.auth-card__footnote {
+  margin: 1.5rem 0 0;
+  color: $color-muted;
+  font-size: 0.92rem;
+}

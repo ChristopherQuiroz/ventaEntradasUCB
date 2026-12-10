@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.tsupgrader/
+*.tsbuildinfo
+playwright-report/
+test-results/
+src/BackendApi/bin/
+src/BackendApi/obj/
+src/Backend/config/local.php
+.env
+.env.*
+!.env.example

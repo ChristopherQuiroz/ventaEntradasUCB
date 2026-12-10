@@ -1,0 +1,36 @@
+@use '../../tokens' as *;
+
+.page--not-found {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.not-found-card {
+  width: min(100%, 620px);
+  border: 1px solid $color-line;
+  border-radius: $radius-large;
+  background:
+    linear-gradient(145deg, rgba($color-blue, 0.2), transparent 50%),
+    $color-surface;
+  padding: clamp(1.5rem, 6vw, 3rem);
+
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+  }
+
+  > p:not(.not-found-card__code) {
+    margin-bottom: 1.5rem;
+    color: $color-muted;
+  }
+}
+
+.not-found-card__code {
+  margin-bottom: 0.5rem;
+  color: #9dcaf0;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+  font-weight: 850;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}

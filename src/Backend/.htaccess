@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(composer\.(json|lock)|README\.md|\.gitignore)$">
+    Require all denied
+</FilesMatch>

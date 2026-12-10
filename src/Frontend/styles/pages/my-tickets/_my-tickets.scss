@@ -1,0 +1,53 @@
+@use '../../tokens' as *;
+
+.ticket-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  margin-top: 1.5rem;
+}
+
+.ticket-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+  border: 1px dashed #53677c;
+  border-radius: $radius-medium;
+  background:
+    linear-gradient(135deg, rgba($color-blue, 0.3), transparent 58%),
+    $color-surface;
+  padding: 1.4rem;
+
+  &::after {
+    position: absolute;
+    top: 50%;
+    right: -1.3rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid $color-line;
+    border-radius: 50%;
+    background: $color-night;
+    content: "";
+    transform: translateY(-50%);
+  }
+
+  h2 {
+    margin-bottom: 0.8rem;
+    font-size: 1.35rem;
+  }
+
+  p {
+    margin-bottom: 0.4rem;
+    color: $color-muted;
+  }
+}
+
+.ticket-card__number {
+  color: #9dcaf0 !important;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ticket-card__category {
+  font-size: 0.9rem;
+}

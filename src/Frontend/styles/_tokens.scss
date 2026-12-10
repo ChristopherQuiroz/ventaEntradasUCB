@@ -1,0 +1,32 @@
+$color-ink: #050608;
+$color-night: #091522;
+$color-surface: #101b28;
+$color-surface-raised: #172433;
+$color-line: #2b3948;
+$color-muted: #aab5c2;
+$color-text: #f5f7fa;
+$color-red: #c91d2b;
+$color-red-hover: #b31826;
+$color-blue: #1b4f78;
+$color-green: #42bd91;
+$color-danger: #ff6570;
+$content-width: 1180px;
+$radius-small: 8px;
+$radius-medium: 14px;
+$radius-large: 22px;
+
+:root {
+  color-scheme: dark;
+  --color-ink: #{$color-ink};
+  --color-night: #{$color-night};
+  --color-surface: #{$color-surface};
+  --color-surface-raised: #{$color-surface-raised};
+  --color-line: #{$color-line};
+  --color-muted: #{$color-muted};
+  --color-text: #{$color-text};
+  --color-red: #{$color-red};
+  --color-red-hover: #{$color-red-hover};
+  --color-blue: #{$color-blue};
+  --color-green: #{$color-green};
+  --color-danger: #{$color-danger};
+}
