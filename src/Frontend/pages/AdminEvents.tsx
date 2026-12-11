@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta.ts'
-import { createEvent, deleteEvent, getAdminEvents, updateEvent } from '../services/api.ts'
+import { createEvent, deleteEvent, getAdminEvents, getEventImageSource, updateEvent } from '../services/api.ts'
 import type { OutletContext } from '../types/auth.ts'
 import type { EventFormValues, EventRecord } from '../types/events.ts'
 import { getErrorMessage } from '../utils/errors.ts'
@@ -49,6 +49,8 @@ export default function AdminEvents() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({})
+  const [selectedImage, setSelectedImage] = useState<File | null>(null)
+  const [selectedImageUrl, setSelectedImageUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const token = user?.token
@@ -61,6 +63,16 @@ export default function AdminEvents() {
     { sold: 0, available: 0 },
   )
   usePageMeta('Administrar eventos | Entradas UCB', 'Crea, actualiza y administra eventos universitarios.')
+
+  useEffect(() => {
+    if (!selectedImage) {
+      setSelectedImageUrl('')
+      return
+    }
+    const objectUrl = URL.createObjectURL(selectedImage)
+    setSelectedImageUrl(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [selectedImage])
 
   const refresh = useCallback(async (): Promise<void> => {
     if (!token) return
@@ -92,6 +104,7 @@ export default function AdminEvents() {
     setError('')
     setMessage('')
     setFieldErrors({})
+    setSelectedImage(null)
     setForm({
       name: event.name,
       details: event.details,
@@ -107,6 +120,7 @@ export default function AdminEvents() {
     setForm(emptyForm)
     setEditingId(null)
     setFieldErrors({})
+    setSelectedImage(null)
   }
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -126,12 +140,12 @@ export default function AdminEvents() {
     const wasEditing = editingId !== null
     try {
       if (editingId !== null) {
-        await updateEvent(token, editingId, toPayload(form))
+        await updateEvent(token, editingId, toPayload(form), selectedImage ?? undefined)
       } else {
-        await createEvent(token, toPayload(form))
+        await createEvent(token, toPayload(form), selectedImage ?? undefined)
       }
       resetForm()
-      setMessage(wasEditing ? 'El evento se actualizó correctamente.' : 'El evento se creó correctamente.')
+      setMessage(wasEditing ? 'Se han guardado los cambios.' : 'El evento se creó correctamente.')
       await refresh()
     } catch (requestError: unknown) {
       setError(getErrorMessage(requestError))
@@ -176,6 +190,7 @@ export default function AdminEvents() {
       )}
       <section className="admin-section admin-form-section" aria-labelledby="event-form-title">
         <h2 id="event-form-title">{editingId !== null ? 'Editar evento' : 'Crear evento'}</h2>
+        {message && <p className="notice notice--success" role="status" aria-live="polite">{message}</p>}
         {editingEvent && <p className="admin-form-hint">Entradas ya emitidas: {editingEvent.amountSold}. El aforo total no puede ser menor a esa cantidad.</p>}
         <form className="form-grid" noValidate onSubmit={(event) => void submit(event)}>
           <label htmlFor="admin-event-name">Nombre</label>
@@ -195,6 +210,24 @@ export default function AdminEvents() {
           <label htmlFor="admin-event-capacity">Aforo total (cupos)</label>
           <input id="admin-event-capacity" name="totalOfParticipants" type="number" min={Math.max(1, editingEvent?.amountSold ?? 0)} step="1" value={form.totalOfParticipants} onChange={change} required aria-invalid={Boolean(fieldError('totalOfParticipants'))} aria-describedby={fieldError('totalOfParticipants') ? 'admin-event-capacity-error' : undefined} />
           {fieldError('totalOfParticipants') && <p className="field-error" id="admin-event-capacity-error" role="alert">{fieldError('totalOfParticipants')}</p>}
+          <label htmlFor="admin-event-image">Imagen del evento (opcional)</label>
+          <input
+            id="admin-event-image"
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setSelectedImage(event.target.files?.[0] ?? null)}
+            aria-describedby="admin-event-image-hint"
+          />
+          <p className="admin-image-hint" id="admin-event-image-hint">
+            JPG, PNG o WebP; máximo 5 MB. Si no eliges una imagen, se usará la imagen predeterminada.
+            {editingId !== null && ' Si no eliges otra imagen, se conservará la actual.'}
+          </p>
+          <img
+            className="admin-event-image-preview"
+            src={selectedImageUrl || getEventImageSource(editingEvent?.imageUrl ?? 'assets/placeholder.webp')}
+            alt={editingEvent?.imageAlt ?? 'photo_for_event_new'}
+          />
           <button className="button" type="submit" disabled={busy}>{busy ? 'Guardando…' : editingId !== null ? 'Guardar cambios' : 'Crear evento'}</button>
           {editingId !== null && <button className="button button--secondary" type="button" onClick={resetForm}>Cancelar edición</button>}
         </form>
@@ -205,12 +238,18 @@ export default function AdminEvents() {
         {status === 'loading' && <p className="notice" role="status">Cargando eventos…</p>}
         {status === 'error' && <p className="notice notice--error" role="alert">{error}</p>}
         {status === 'ready' && events.length === 0 && <p className="notice">No hay eventos registrados.</p>}
-        {message && <p className="notice notice--success" role="status">{message}</p>}
         {status === 'ready' && events.length > 0 && (
           <ul className="admin-event-list">
             {events.map((event) => (
               <li className="admin-event-list__item" key={event.eventId}>
                 <article className="admin-event-card">
+                  <img
+                    className="admin-event-card__image"
+                    src={getEventImageSource(event.imageUrl)}
+                    alt={event.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <h3>{event.name}</h3>
                   <p><time dateTime={parseEventDate(event.dateOfEvent).toISOString()}>{formatEventDate(event.dateOfEvent)}</time></p>
                   <p>{event.typeOfEvent} · {formatPrice(event.priceForTicket)}</p>

@@ -9,7 +9,7 @@ if (array_key_exists('event_id', $_GET) && ($eventId === false || $eventId < 1))
     apiJson(['success' => false, 'message' => 'Indica un event_id válido'], 422);
 }
 $sql = 'SELECT e.event_id, e.name, e.details, e.date_of_event, e.type_of_event,
-               e.price_for_ticket, e.total_of_participants,
+               e.price_for_ticket, e.total_of_participants, e.image_url, e.image_alt,
                COALESCE(s.amount_sold, 0) AS amount_sold,
                GREATEST(e.total_of_participants - COALESCE(s.amount_sold, 0), 0) AS seats_available
         FROM events e

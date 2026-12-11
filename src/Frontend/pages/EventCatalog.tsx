@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent, ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta.ts'
-import { getEvents } from '../services/api.ts'
+import { getEventImageSource, getEvents } from '../services/api.ts'
 import type { EventRecord } from '../types/events.ts'
 import { getErrorMessage } from '../utils/errors.ts'
 import { formatEventDate, formatPrice } from '../utils/format.ts'
@@ -130,6 +130,13 @@ export default function EventCatalog() {
             {events.map((event) => (
               <li className="event-grid__item" key={event.eventId}>
                 <article className="event-card">
+                  <img
+                    className="event-card__image"
+                    src={getEventImageSource(event.imageUrl)}
+                    alt={event.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <p className="event-card__category">{event.typeOfEvent}</p>
                   <h3 className="event-card__title">
                     <Link to={`/eventos/${event.eventId}`}>{event.name}</Link>

@@ -10,6 +10,8 @@ const events = [
     priceForTicket: 30,
     totalOfParticipants: 100,
     amountSold: 20,
+    imageUrl: 'assets/concierto.webp',
+    imageAlt: 'photo_for_event_1',
   },
   {
     eventId: 2,
@@ -20,6 +22,8 @@ const events = [
     priceForTicket: 0,
     totalOfParticipants: 80,
     amountSold: 0,
+    imageUrl: 'assets/placeholder.webp',
+    imageAlt: 'photo_for_event_2',
   },
 ]
 
@@ -33,6 +37,8 @@ const toApiEvent = (event) => ({
   total_of_participants: event.totalOfParticipants,
   amount_sold: event.amountSold,
   seats_available: event.totalOfParticipants - event.amountSold,
+  image_url: event.imageUrl,
+  image_alt: event.imageAlt,
 })
 
 test('shows landing information and responsive event search and details', async ({ page }) => {
@@ -58,6 +64,7 @@ test('shows landing information and responsive event search and details', async 
   await expect(page).toHaveTitle('Eventos universitarios | Entradas UCB')
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Eventos universitarios | Entradas UCB')
   await expect(page.getByRole('heading', { name: 'Feria de tecnología' })).toBeVisible()
+  await expect.poll(() => page.locator('.event-card__image').first().evaluate((image) => image.naturalWidth)).toBeGreaterThan(0)
 
   const eventGrid = page.locator('.event-grid')
   const columnCount = () =>

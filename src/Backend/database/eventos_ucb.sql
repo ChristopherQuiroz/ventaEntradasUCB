@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS `events` (
     `type_of_event` VARCHAR(80) NOT NULL,
     `price_for_ticket` DECIMAL(10, 2) NOT NULL,
     `total_of_participants` INT UNSIGNED NOT NULL,
+    `image_url` VARCHAR(500) NOT NULL DEFAULT 'assets/placeholder.webp',
+    `image_alt` VARCHAR(180) NOT NULL DEFAULT 'photo_for_event',
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,

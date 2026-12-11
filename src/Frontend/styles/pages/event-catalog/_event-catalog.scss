@@ -142,6 +142,14 @@
   }
 }
 
+.event-card__image {
+  width: calc(100% + 2.2rem);
+  aspect-ratio: 16 / 9;
+  margin: -1.1rem -1.1rem 1rem;
+  border-radius: $radius-medium $radius-medium 0 0;
+  object-fit: cover;
+}
+
 .event-card__category,
 .event-detail__category {
   margin-bottom: 0.8rem;
@@ -219,6 +227,11 @@
 
   .event-card {
     padding: 1.35rem;
+  }
+
+  .event-card__image {
+    width: calc(100% + 2.7rem);
+    margin: -1.35rem -1.35rem 1rem;
   }
 }
 

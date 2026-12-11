@@ -48,6 +48,22 @@
   color: $color-muted;
 }
 
+.admin-image-hint {
+  grid-column: 1 / -1;
+  margin: -0.5rem 0 0;
+  color: $color-muted;
+  font-size: 0.88rem;
+}
+
+.admin-event-image-preview {
+  grid-column: 1 / -1;
+  width: min(100%, 32rem);
+  aspect-ratio: 16 / 9;
+  border: 1px solid $color-line;
+  border-radius: $radius-small;
+  object-fit: cover;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -82,6 +98,14 @@
 
   h3 {
     font-size: 1.15rem;
+  }
+
+  .admin-event-card__image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 0.9rem;
+    border-radius: $radius-small;
+    object-fit: cover;
   }
 
   p {

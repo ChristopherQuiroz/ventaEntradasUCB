@@ -20,8 +20,26 @@ import type {
   EventRecord,
   TicketRecord,
 } from '../types/events.ts'
+import concertImage from '../assets/concierto.webp'
+import festivalImage from '../assets/festival_cultural.jpg'
+import hackathonImage from '../assets/hackathon.webp'
+import placeholderImage from '../assets/placeholder.webp'
+import workshopImage from '../assets/taller ia.jpg'
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost/apiventosucb'
+const bundledEventImages: Record<string, string> = {
+  'assets/concierto.webp': concertImage,
+  'assets/festival_cultural.jpg': festivalImage,
+  'assets/hackathon.webp': hackathonImage,
+  'assets/placeholder.webp': placeholderImage,
+  'assets/taller ia.jpg': workshopImage,
+}
+
+export function getEventImageSource(imageUrl: string): string {
+  const bundledImage = bundledEventImages[imageUrl]
+  if (bundledImage) return bundledImage
+  return `${apiBaseUrl.replace(/\/+$/, '')}/${imageUrl.replace(/^\/+/, '')}`
+}
 
 interface ApiRequestOptions extends RequestInit {
   token?: string
@@ -45,7 +63,7 @@ async function apiRequest<T extends ApiEnvelope>(
 ): Promise<T> {
   const headers = new Headers(options.headers)
 
-  if (options.body && !headers.has('Content-Type')) {
+  if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -82,6 +100,8 @@ function mapEvent(event: ApiEvent): EventRecord {
     typeOfEvent: event.type_of_event,
     priceForTicket: Number(event.price_for_ticket),
     totalOfParticipants: Number(event.total_of_participants),
+    imageUrl: event.image_url ?? 'assets/placeholder.webp',
+    imageAlt: event.image_alt ?? `photo_for_event_${event.event_id}`,
     amountSold: Number(event.amount_sold ?? 0),
     available: Number(event.seats_available ?? 0),
   }
@@ -272,21 +292,38 @@ export async function updateUserRole(token: string, userId: number, role: UserRo
   })
 }
 
-export async function createEvent(token: string, event: EventPayload): Promise<{ eventId: number }> {
+export async function createEvent(
+  token: string,
+  event: EventPayload,
+  image?: File,
+): Promise<{ eventId: number }> {
+  const body = image ? toEventFormData(event, image) : JSON.stringify(mapEventPayload(event))
   const result = await apiRequest<ApiEnvelope & { event_id: number | string }>('/admin/eventos.php', {
     method: 'POST',
     token,
-    body: JSON.stringify(mapEventPayload(event)),
+    body,
   })
   return { eventId: Number(result.event_id) }
 }
 
-export async function updateEvent(token: string, eventId: number, event: EventPayload): Promise<void> {
+function toEventFormData(event: EventPayload, image: File): FormData {
+  const formData = new FormData()
+  Object.entries(mapEventPayload(event)).forEach(([key, value]) => formData.append(key, String(value)))
+  formData.append('image', image)
+  return formData
+}
+
+export async function updateEvent(
+  token: string,
+  eventId: number,
+  event: EventPayload,
+  image?: File,
+): Promise<void> {
   const params = new URLSearchParams({ event_id: String(eventId) })
   await apiRequest<ApiEnvelope>(`/admin/eventos.php?${params.toString()}`, {
-    method: 'PUT',
+    method: image ? 'POST' : 'PUT',
     token,
-    body: JSON.stringify(mapEventPayload(event)),
+    body: image ? toEventFormData(event, image) : JSON.stringify(mapEventPayload(event)),
   })
 }
 

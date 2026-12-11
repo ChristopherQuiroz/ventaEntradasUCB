@@ -6,6 +6,8 @@ export interface EventRecord {
   typeOfEvent: string
   priceForTicket: number
   totalOfParticipants: number
+  imageUrl: string
+  imageAlt: string
   amountSold: number
   available: number
 }

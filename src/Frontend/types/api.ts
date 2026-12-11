@@ -12,6 +12,8 @@ export interface ApiEvent {
   type_of_event: string
   price_for_ticket: number | string
   total_of_participants: number | string
+  image_url?: string | null
+  image_alt?: string | null
   amount_sold?: number | string
   seats_available?: number | string
 }

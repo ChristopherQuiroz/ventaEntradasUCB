@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta.ts'
-import { addCartItem, getEvent } from '../services/api.ts'
+import { addCartItem, getEvent, getEventImageSource } from '../services/api.ts'
 import type { OutletContext } from '../types/auth.ts'
 import type { EventRecord } from '../types/events.ts'
 import { getErrorMessage } from '../utils/errors.ts'
@@ -74,6 +74,7 @@ export default function EventDetails() {
       <article className="event-detail">
         <p className="event-detail__category">{event.typeOfEvent}</p>
         <h1>{event.name}</h1>
+        <img className="event-detail__image" src={getEventImageSource(event.imageUrl)} alt={event.imageAlt} />
         <p className="event-detail__description">{event.details || 'Más información próximamente.'}</p>
         <div className="event-detail__facts">
           <p>Fecha: <time dateTime={event.dateOfEvent}>{formatEventDate(event.dateOfEvent)}</time></p>
